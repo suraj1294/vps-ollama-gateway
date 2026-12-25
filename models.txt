@@ -1,2 +1,0 @@
-qwen3:4b
-llama3.2:3b
