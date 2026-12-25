@@ -1,0 +1,24 @@
+services:
+  ollama-proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      - OLLAMA_API_KEY=${OLLAMA_API_KEY}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+  model-sync:
+    image: curlimages/curl:latest
+    restart: "no"
+    volumes:
+      - ./models.txt:/models.txt:ro
+    entrypoint: >
+      sh -c '
+      while IFS= read -r model || [ -n "$$model" ]; do
+        model=$$(echo "$$model" | tr -d "\r" | xargs)
+        [ -z "$$model" ] && continue
+        echo "Syncing model: $$model"
+        curl -sS -X POST http://10.0.1.1:11434/api/pull -d "{\"name\": \"$$model\", \"stream\": false}"
+        echo ""
+      done < /models.txt
+      '

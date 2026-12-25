@@ -1,0 +1,11 @@
+:8080 {
+	@unauth not header Authorization "Bearer {$OLLAMA_API_KEY}"
+	respond @unauth 401
+
+	reverse_proxy http://10.0.1.1:11434 {
+		transport http {
+			response_header_timeout 300s
+			read_timeout 300s
+		}
+	}
+}
